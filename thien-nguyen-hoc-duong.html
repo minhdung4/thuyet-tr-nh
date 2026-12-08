@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lan Tỏa Tinh Thần Thiện Nguyện Trong Học Đường</title>
+  <style>
+    /* ==========================================================================
+       THIẾT KẾ TỐI ƯU CHO MÁY CHIẾU CHÓI & ĐỘ PHÂN GIẢI THẤP:
+       1. Không dùng gradient mờ, không dùng chữ mảnh, không dùng bóng đổ nhòe.
+       2. Độ tương phản cực cao (WCAG AAA > 13:1) ở cả 2 chế độ:
+          - Mặc định (Dark Anti-Glare): Nền xanh than lì (#09101D) chống lóa mắt,
+            chữ trắng tinh (#FFFFFF), điểm nhấn Vàng rực (#FFD43B) & Xanh ngọc (#38BDF8).
+          - Nền Sáng Siêu Đậm (Light High-Contrast - phím T): Nền giấy lì (#EFECE4)
+            giảm chói trắng, chữ đen tuyền (#050505), viền dày 3px.
+       3. Font hệ thống nét dày, hỗ trợ đầy đủ dấu tiếng Việt rõ nét ở khoảng cách xa.
+       4. Tương thích cả màn hình 16:9 và máy chiếu cũ 4:3 (1024x768).
+       ========================================================================== */
+
+    :root {
+      --bg: #09101d;
+      --surface: #121c30;
+      --surface-alt: #162238;
+      --text: #ffffff;
+      --text-muted: #dce6f5;
+      --accent: #ffd43b;
+      --accent-text: #09101d;
+      --accent-2: #4ade80;
+      --accent-3: #38bdf8;
+      --danger: #ff7b7b;
+      --border: #4b6289;
+      --border-strong: #ffd43b;
+      --scale: 1;
+    }
+
+    html[data-theme="light"] {
+      --bg: #efece4;
+      --surface: #ffffff;
+      --surface-alt: #e4dfd3;
+      --text: #050505;
+      --text-muted: #1a1a1a;
+      --accent: #0038a8;
+      --accent-text: #ffffff;
+      --accent-2: #0f6b36;
+      --accent-3: #9a3412;
+      --danger: #b91c1c;
+      --border: #1f2937;
+      --border-strong: #0038a8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Roboto", Arial, Helvetica, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Thanh tiến độ trên cùng - dày, rõ */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      background: var(--surface);
+      z-index: 100;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    /* Sân khấu trình chiếu */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(28px, 4.5vh, 52px) clamp(28px, 5vw, 72px);
+      background-color: var(--bg);
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(18px, 2.8vh, 32px);
+    }
+
+    /* Nhãn phần (Section pill) */
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: calc(clamp(16px, 1.5vw, 22px) * var(--scale));
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-outline {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 16px;
+      border-radius: 8px;
+      border: 3px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: calc(clamp(15px, 1.3vw, 19px) * var(--scale));
+      font-weight: 700;
+    }
+
+    /* Tiêu đề chính - nét dày, giãn dòng rộng cho dấu tiếng Việt */
+    h1 {
+      font-size: calc(clamp(38px, 4.8vw, 68px) * var(--scale));
+      font-weight: 800;
+      line-height: 1.18;
+      color: var(--text);
+    }
+
+    h2 {
+      font-size: calc(clamp(30px, 3.5vw, 50px) * var(--scale));
+      font-weight: 800;
+      line-height: 1.22;
+      color: var(--text);
+    }
+
+    .highlight {
+      color: var(--accent);
+    }
+
+    .highlight-green {
+      color: var(--accent-2);
+    }
+
+    .highlight-blue {
+      color: var(--accent-3);
+    }
+
+    .subtitle {
+      font-size: calc(clamp(20px, 2.2vw, 32px) * var(--scale));
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text-muted);
+      max-width: 980px;
+    }
+
+    /* Khối thẻ nội dung viền dày 3px chống nhòe */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(16px, 2.4vw, 30px);
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(14px, 2vw, 24px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(18px, 2.6vh, 30px) clamp(20px, 2.4vw, 32px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-accent {
+      border-color: var(--border-strong);
+      border-width: 4px;
+    }
+
+    .card-green {
+      border-color: var(--accent-2);
+      border-width: 4px;
+    }
+
+    .card-blue {
+      border-color: var(--accent-3);
+      border-width: 4px;
+    }
+
+    .card-danger {
+      border-color: var(--danger);
+      border-width: 4px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      min-width: 52px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .icon-box.green {
+      background: var(--accent-2);
+      color: #062814;
+    }
+
+    html[data-theme="light"] .icon-box.green {
+      color: #ffffff;
+    }
+
+    .icon-box.blue {
+      background: var(--accent-3);
+      color: #061b29;
+    }
+
+    html[data-theme="light"] .icon-box.blue {
+      color: #ffffff;
+    }
+
+    .icon-box.danger {
+      background: var(--danger);
+      color: #2b0606;
+    }
+
+    html[data-theme="light"] .icon-box.danger {
+      color: #ffffff;
+    }
+
+    .card-title {
+      font-size: calc(clamp(22px, 2.1vw, 31px) * var(--scale));
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .card-text {
+      font-size: calc(clamp(18px, 1.75vw, 25px) * var(--scale));
+      font-weight: 600;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+
+    /* Danh sách gạch đầu dòng cực rõ */
+    .big-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.7vh, 20px);
+    }
+
+    .big-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      font-size: calc(clamp(18px, 1.75vw, 26px) * var(--scale));
+      font-weight: 600;
+      line-height: 1.42;
+      color: var(--text);
+    }
+
+    .bullet-dot {
+      width: 14px;
+      height: 14px;
+      min-width: 14px;
+      border-radius: 4px;
+      background: var(--accent);
+      margin-top: 10px;
+    }
+
+    .bullet-dot.green {
+      background: var(--accent-2);
+    }
+
+    .bullet-dot.blue {
+      background: var(--accent-3);
+    }
+
+    /* Khối trích dẫn / điểm nhấn lớn */
+    .callout {
+      background: var(--surface-alt);
+      border-left: 10px solid var(--accent);
+      border-top: 3px solid var(--border);
+      border-right: 3px solid var(--border);
+      border-bottom: 3px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(20px, 2.8vh, 34px) clamp(22px, 3vw, 38px);
+    }
+
+    .callout-text {
+      font-size: calc(clamp(22px, 2.3vw, 34px) * var(--scale));
+      font-weight: 800;
+      line-height: 1.42;
+      color: var(--text);
+    }
+
+    /* Slide bìa */
+    .cover-box {
+      background: var(--surface);
+      border: 4px solid var(--accent);
+      border-radius: 18px;
+      padding: clamp(28px, 4.5vh, 52px) clamp(28px, 4.5vw, 56px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(16px, 2.5vh, 28px);
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 8px;
+      border-top: 3px solid var(--border);
+      font-size: calc(clamp(17px, 1.5vw, 22px) * var(--scale));
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* 4 điểm nhấn nhỏ ở Slide Bìa */
+    .agenda-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .agenda-item {
+      background: var(--surface-alt);
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: calc(clamp(15px, 1.35vw, 20px) * var(--scale));
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .agenda-item span {
+      display: block;
+      color: var(--accent);
+      font-size: 0.9em;
+      margin-bottom: 4px;
+    }
+
+    /* Thanh điều khiển ẩn mặc định (bấm phím H nếu cần hiện) */
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--surface);
+      border-top: 3px solid var(--border);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+      gap: 12px;
+    }
+
+    .controls.visible {
+      display: flex;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 3px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .slide-counter {
+      font-size: 19px;
+      font-weight: 800;
+      min-width: 82px;
+      text-align: center;
+      color: var(--accent);
+    }
+
+    .hint-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Chế độ xem toàn bộ slide (Overview - phím G) */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      padding: 28px;
+      overflow-y: auto;
+      gap: 20px;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .overview-card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .overview-card.current {
+      border-color: var(--accent);
+      border-width: 4px;
+    }
+
+    .overview-num {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .overview-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    /* Responsive cho máy chiếu 4:3 hoặc màn hình nhỏ */
+    @media (max-width: 960px) {
+      .grid-2,
+      .grid-2x2,
+      .agenda-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .hint-text {
+        display: none;
+      }
+    }
+
+    @media print {
+      .controls,
+      .progress-track,
+      .overview-modal {
+        display: none !important;
+      }
+      .slide {
+        position: static;
+        display: flex !important;
+        page-break-after: always;
+        height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <main class="deck" id="deck">
+    <!-- SLIDE 1: TRANG BÌA -->
+    <section class="slide active" data-title="Lan Tỏa Tinh Thần Thiện Nguyện Trong Học Đường">
+      <div class="slide-inner">
+        <div class="cover-box">
+          <div class="badge-row">
+            <span class="badge">CHUYÊN ĐỀ THUYẾT TRÌNH</span>
+          </div>
+          <h1>
+            Lan Tỏa Tinh Thần <span class="highlight">Thiện Nguyện</span><br />
+            Trong Môi Trường Học Đường
+          </h1>
+          <p class="subtitle">
+            Bắt đầu từ sự đồng cảm và những hành động nhỏ bé mỗi ngày để xây dựng tập thể gắn kết, nhân văn.
+          </p>
+          <div class="agenda-strip">
+            <div class="agenda-item"><span>PHẦN 1</span>Mở đầu &amp; Khái niệm</div>
+            <div class="agenda-item"><span>PHẦN 2</span>Thực trạng &amp; Rào cản</div>
+            <div class="agenda-item"><span>PHẦN 3</span>Giải pháp lan tỏa</div>
+            <div class="agenda-item"><span>PHẦN 4</span>Hành động &amp; Thông điệp</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: MỞ ĐẦU - TÌNH HUỐNG GẦN GŨI -->
+    <section class="slide" data-title="1. Mở đầu: Câu chuyện từ lớp học">
+      <div class="slide-inner">
+        <div class="badge-row">
+          <span class="badge">1. MỞ ĐẦU &amp; DẪN DẮT</span>
+          <span class="badge-outline">Câu chuyện gần gũi</span>
+        </div>
+        <h2>Hãy tưởng tượng trong chính lớp học của mình...</h2>
+        <div class="callout">
+          <p class="callout-text">
+            Đầu năm học mới, một bạn trong lớp bỗng nghỉ học vài ngày vì gia đình gặp biến cố, thiếu sách vở và đồ dùng học tập.
+          </p>
+        </div>
+        <div class="grid-2">
+          <div class="card card-accent">
+            <div class="card-head">
+              <div class="icon-box">?</div>
+              <div class="card-title">Nếu cả lớp chọn im lặng?</div>
+            </div>
+            <p class="card-text">
+              Bạn ấy dễ rơi vào mặc cảm, cô đơn và có nguy cơ bỏ lỡ việc học.
+            </p>
+          </div>
+          <div class="card card-green">
+            <div class="card-head">
+              <div class="icon-box green">♥</div>
+              <div class="card-title">Nếu mỗi người góp một chút?</div>
+            </div>
+            <p class="card-text">
+              Vài cuốn vở mới, một quỹ quyên góp nhỏ và lời động viên chân thành sẽ giữ bạn ấy ở lại lớp học.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: MỞ ĐẦU - THIỆN NGUYỆN LÀ GÌ? -->
+    <section class="slide" data-title="1. Mở đầu: Thiện nguyện là gì?">
+      <div class="slide-inner">
+        <div class="badge-row">
+          <span class="badge">1. MỞ ĐẦU &amp; DẪN DẮT</span>
+          <span class="badge-outline">Hiểu đúng bản chất</span>
+        </div>
+        <h2><span class="highlight">Thiện nguyện</span> là gì?</h2>
+        <div class="grid-2">
+          <div class="card card-danger">
+            <div class="card-head">
+              <div class="icon-box danger">✕</div>
+              <div class="card-title">KHÔNG CHỈ LÀ...</div>
+            </div>
+            <ul class="big-list">
+              <li><span class="bullet-dot" style="background: var(--danger);"></span>Chỉ quyên góp tiền bạc với số lượng lớn.</li>
+              <li><span class="bullet-dot" style="background: var(--danger);"></span>Tặng quà vật chất mang tính phong trào ngắn hạn.</li>
+              <li><span class="bullet-dot" style="background: var(--danger);"></span>Việc riêng của những người có điều kiện kinh tế.</li>
+            </ul>
+          </div>
+          <div class="card card-accent">
+            <div class="card-head">
+              <div class="icon-box">✓</div>
+              <div class="card-title">MÀ THỰC CHẤT LÀ...</div>
+            </div>
+            <ul class="big-list">
+              <li><span class="bullet-dot"></span><strong>Sự sẻ chia &amp; đồng cảm</strong> với hoàn cảnh xung quanh.</li>
+              <li><span class="bullet-dot"></span><strong>Hành động tự nguyện</strong> vì cộng đồng và tập thể.</li>
+              <li><span class="bullet-dot"></span>Xuất phát hoàn toàn từ <strong>tấm lòng chân thành</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: THỰC TRẠNG - TẠI SAO CẦN LAN TỎA -->
+    <section class="slide" data-title="2. Lý do cần lan tỏa trong trường học">
+      <div class="slide-inner">
+        <div class="badge-row">
+          <span class="badge">2. THỰC TRẠNG &amp; LÝ DO</span>
+          <span class="badge-outline">Giá trị đối với học đường</span>
+        </div>
+        <h2>Tại sao cần lan tỏa thiện nguyện trong trường học?</h2>
+        <div class="grid-2">
+          <div class="card card-accent">
+            <div class="card-head">
+              <div class="icon-box">01</div>
+              <div class="card-title highlight">Rèn luyện nhân cách người học</div>
+            </div>
+            <ul class="big-list">
+              <li><span class="bullet-dot"></span>Giúp học sinh, sinh viên sống biết <strong>sẻ chia và đồng cảm</strong>.</li>
+              <li><span class="bullet-dot"></span>Hình thành ý thức <strong>trách nhiệm</strong> với bạn bè và xã hội.</li>
+              <li><span class="bullet-dot"></span>Trưởng thành hơn qua trải nghiệm thực tế ngoài trang sách.</li>
+            </ul>
+          </div>
+          <div class="card card-blue">
+            <div class="card-head">
+              <div class="icon-box blue">02</div>
+              <div class="card-title highlight-blue">Xây dựng văn hóa học đường</div>
+            </div>
+            <ul class="big-list">
+              <li><span class="bullet-dot blue"></span><strong>Gắn kết</strong> tập thể lớp, câu lạc bộ và các khóa học.</li>
+              <li><span class="bullet-dot blue"></span>Tạo môi trường học tập <strong>tích cực, nhân ái</strong>.</li>
+              <li><span class="bullet-dot blue"></span>Giảm sự thờ ơ, vô cảm trong lứa tuổi học đường.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: THỰC TRẠNG - RÀO CẢN THƯỜNG GẶP -->
+    <section class="slide" data-title="2. Những rào cản thường gặp">
+      <div class="slide-inner">
+        <div class="badge-row">
+          <span class="badge">2. THỰC TRẠNG &amp; LÝ DO</span>
+          <span class="badge-outline">Nhìn thẳng vào khó khăn</span>
+        </div>
+        <h2>4 rào cản khiến nhiều bạn còn chần chừ</h2>
+        <div class="grid-2x2">
+          <div class="card card-danger">
+            <div class="card-head">
+              <div class="icon-box danger">01</div>
+              <div class="card-title">Tâm lý ngại ngùng</div>
+            </div>
+            <p class="card-text">
+              Sợ làm một mình bị lẻ loi, hoặc ngại bị người khác hiểu lầm là “làm màu”, phô trương.
+            </p>
+          </div>
+          <div class="card card-danger">
+            <div class="card-head">
+              <div class="icon-box danger">02</div>
+              <div class="card-title">Thiếu thông tin kết nối</div>
+            </div>
+            <p class="card-text">
+              Muốn giúp đỡ nhưng không biết trường, lớp hay CLB đang có hoạt động nào phù hợp.
+            </p>
+          </div>
+          <div class="card card-danger">
+            <div class="card-head">
+              <div class="icon-box danger">03</div>
+              <div class="card-title">Sợ tốn tiền bạc &amp; thời gian</div>
+            </div>
+            <p class="card-text">
+              Hiểu nhầm rằng thiện nguyện phải đóng góp nhiều tiền hoặc ảnh hưởng đến lịch học tập.
+            </p>
+          </div>
+          <div class="card card-danger">
+            <div class="card-head">
+              <div class="icon-box danger">04</div>
+              <div class="card-title">Lo ngại tính minh bạch</div>
+            </div>
+            <p class="card-text">
+              Băn khoăn tiền quỹ, hiện vật quyên góp có được công khai và trao đến đúng người cần hay không.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: GIẢI PHÁP (PHẦN 1) -->
+    <section class="slide" data-title="3. Giải pháp: Việc nhỏ & Hoạt động CLB">
+      <div class="slide-inner">
+        <div class="badge-row">
+          <span class="badge">3. GIẢI PHÁP LAN TỎA</span>
+          <span class="badge-outline">Hành động thiết thực (1/2)</span>
+        </div>
+        <h2>Biến thiện nguyện thành thói quen dễ tham gia</h2>
+        <div class="grid-2">
+          <div class="card card-green">
+            <div class="card-head">
+              <div class="icon-box green">A</div>
+              <div class="card-title highlight-green">Bắt đầu từ việc nhỏ, dễ làm</div>
+            </div>
+            <ul class="big-list">
+              <li><span class="bullet-dot green"></span><strong>Tủ sách dùng chung</strong> ngay tại lớp học.</li>
+              <li><span class="bullet-dot green"></span>Quyên góp <strong>quần áo, đồ dùng học tập</strong> còn tốt.</li>
+              <li><span class="bullet-dot green"></span>Cùng nhau <strong>dọn vệ sinh</strong> trường lớp, sân trường.</li>
+              <li><span class="bullet-dot green"></span><strong>Giúp đỡ bạn học yếu</strong> qua đôi bạn cùng tiến.</li>
+            </ul>
+          </div>
+          <div class="card card-accent">
+            <div class="card-head">
+              <div class="icon-box">B</div>
+              <div class="card-title highlight">Lồng ghép qua CLB &amp; Đoàn – Đội</div>
+            </div>
+            <ul class="big-list">
+              <li><span class="bullet-dot"></span>Tổ chức <strong>ngày hội đổi đồ cũ gây quỹ</strong>.</li>
+              <li><span class="bullet-dot"></span>Mở gian hàng <strong>bán đồ thủ công / đồ ăn gây quỹ</strong>.</li>
+              <li><span class="bullet-dot"></span><strong>Hiến máu nhân đạo</strong> (đối với sinh viên).</li>
+              <li><span class="bullet-dot"></span>Thăm hỏi, giao lưu tại <strong>mái ấm, nhà mở</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: GIẢI PHÁP (PHẦN 2) -->
+    <section class="slide" data-title="3. Giải pháp: Truyền thông & Minh bạch">
+      <div class="slide-inner">
+        <div class="badge-row">
+          <span class="badge">3. GIẢI PHÁP LAN TỎA</span>
+          <span class="badge-outline">Cách tổ chức hiệu quả (2/2)</span>
+        </div>
+        <h2>Truyền thông chạm cảm xúc &amp; Giữ trọn niềm tin</h2>
+        <div class="grid-2">
+          <div class="card card-blue">
+            <div class="card-head">
+              <div class="icon-box blue">C</div>
+              <div class="card-title highlight-blue">Truyền thông sáng tạo &amp; gần gũi</div>
+            </div>
+            <ul class="big-list">
+              <li><span class="bullet-dot blue"></span>Thiết kế <strong>poster, video ngắn</strong> trẻ trung, dễ hiểu.</li>
+              <li><span class="bullet-dot blue"></span>Kể câu chuyện <strong>người thật – việc thật</strong>.</li>
+              <li><span class="bullet-dot blue"></span>Chạm tới cảm xúc chân thật thay vì chỉ kêu gọi suông.</li>
+            </ul>
+          </div>
+          <div class="card card-accent">
+            <div class="card-head">
+              <div class="icon-box">D</div>
+              <div class="card-title highlight">Minh bạch &amp; Tôn trọng tự nguyện</div>
+            </div>
+            <ul class="big-list">
+              <li><span class="bullet-dot"></span><strong>Công khai thu – chi</strong> rõ ràng, có hình ảnh chứng thực.</li>
+              <li><span class="bullet-dot"></span>Không ép buộc hay so sánh mức đóng góp.</li>
+              <li><span class="bullet-dot"></span>Khuyến khích góp bằng <strong>sức lực, thời gian, ý tưởng</strong> để ai cũng có thể tham gia.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: HÀNH ĐỘNG CỦA BẢN THÂN & THÔNG ĐIỆP KẾT -->
+    <section class="slide" data-title="4. Hành động & Thông điệp kết">
+      <div class="slide-inner">
+        <div class="badge-row">
+          <span class="badge">4. HÀNH ĐỘNG &amp; THÔNG ĐIỆP KẾT</span>
+          <span class="badge-outline">Làm ngay từ hôm nay</span>
+        </div>
+        <h2>Cam kết hành động cụ thể của nhóm</h2>
+        <div class="grid-2">
+          <div class="card card-green">
+            <div class="card-head">
+              <div class="icon-box green">1</div>
+              <div class="card-title highlight-green">Trong lớp học ngay tuần này</div>
+            </div>
+            <p class="card-text">
+              Xây dựng <strong>“Góc Sách &amp; Dụng Cụ Học Tập Dùng Chung”</strong> để chia sẻ sách giáo khoa, tài liệu ôn tập và đồ dùng cần thiết.
+            </p>
+          </div>
+          <div class="card card-blue">
+            <div class="card-head">
+              <div class="icon-box blue">2</div>
+              <div class="card-title highlight-blue">Trong phạm vi toàn trường</div>
+            </div>
+            <p class="card-text">
+              Phối hợp cùng Chi đoàn / CLB tổ chức <strong>01 buổi thu gom đồ dùng học tập &amp; đổi đồ cũ gây quỹ</strong> với bảng thu chi công khai 100%.
+            </p>
+          </div>
+        </div>
+        <div class="callout">
+          <p class="callout-text">
+            “Bạn không cần phải có thật nhiều mới có thể cho đi — sức mạnh của sự sẻ chia luôn bắt đầu từ những điều <span class="highlight">nhỏ bé và chân thành nhất</span>.”
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- THANH ĐIỀU KHIỂN TRÌNH CHIẾU (ẨN MẶC ĐỊNH) -->
+  <footer class="controls" id="controlsBar" aria-label="Điều khiển trình chiếu">
+    <div class="controls-group">
+      <button class="btn" id="prevBtn" type="button">◀ Trước</button>
+      <span class="slide-counter" id="slideCounter">1 / 8</span>
+      <button class="btn btn-primary" id="nextBtn" type="button">Tiếp ▶</button>
+    </div>
+
+    <div class="controls-group">
+      <button class="btn" id="fontDownBtn" type="button">A-</button>
+      <button class="btn" id="fontUpBtn" type="button">A+</button>
+      <button class="btn" id="themeBtn" type="button">☀ Nền Sáng</button>
+      <button class="btn" id="overviewBtn" type="button">Danh sách</button>
+      <button class="btn" id="fullscreenBtn" type="button">⛶ Fullscreen</button>
+    </div>
+  </footer>
+
+  <!-- MODAL XEM TẤT CẢ SLIDE -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="Danh sách các trang trình chiếu">
+    <div class="overview-header">
+      <h2>Chọn trang trình chiếu</h2>
+      <button class="btn btn-primary" id="closeOverviewBtn" type="button">Đóng (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const progressFill = document.getElementById("progressFill");
+      const slideCounter = document.getElementById("slideCounter");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const themeBtn = document.getElementById("themeBtn");
+      const fontUpBtn = document.getElementById("fontUpBtn");
+      const fontDownBtn = document.getElementById("fontDownBtn");
+      const fullscreenBtn = document.getElementById("fullscreenBtn");
+      const deck = document.getElementById("deck");
+      const controlsBar = document.getElementById("controlsBar");
+      const overviewBtn = document.getElementById("overviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const closeOverviewBtn = document.getElementById("closeOverviewBtn");
+
+      let currentIndex = 0;
+      let fontScale = 1;
+
+      function renderOverview() {
+        overviewGrid.innerHTML = "";
+        slides.forEach((slide, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "overview-card" + (idx === currentIndex ? " current" : "");
+          btn.innerHTML =
+            '<span class="overview-num">TRANG ' + (idx + 1) + " / " + slides.length + "</span>" +
+            '<span class="overview-title">' + slide.dataset.title + "</span>";
+          btn.addEventListener("click", () => {
+            goToSlide(idx);
+            toggleOverview(false);
+          });
+          overviewGrid.appendChild(btn);
+        });
+      }
+
+      function goToSlide(index) {
+        const clamped = Math.max(0, Math.min(slides.length - 1, index));
+        slides[currentIndex].classList.remove("active");
+        currentIndex = clamped;
+        slides[currentIndex].classList.add("active");
+        slides[currentIndex].scrollTop = 0;
+
+        slideCounter.textContent = currentIndex + 1 + " / " + slides.length;
+        progressFill.style.width = ((currentIndex + 1) / slides.length) * 100 + "%";
+
+        prevBtn.disabled = currentIndex === 0;
+        prevBtn.style.opacity = currentIndex === 0 ? "0.45" : "1";
+        nextBtn.disabled = currentIndex === slides.length - 1;
+        nextBtn.style.opacity = currentIndex === slides.length - 1 ? "0.45" : "1";
+      }
+
+      function toggleTheme() {
+        const html = document.documentElement;
+        const isDark = html.getAttribute("data-theme") === "dark";
+        const nextTheme = isDark ? "light" : "dark";
+        html.setAttribute("data-theme", nextTheme);
+        themeBtn.textContent = nextTheme === "dark" ? "☀ Nền Sáng" : "🌙 Nền Tối";
+      }
+
+      function adjustFont(delta) {
+        fontScale = Math.max(0.8, Math.min(1.3, +(fontScale + delta).toFixed(2)));
+        document.documentElement.style.setProperty("--scale", String(fontScale));
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      function toggleOverview(forceState) {
+        const willOpen = typeof forceState === "boolean"
+          ? forceState
+          : !overviewModal.classList.contains("open");
+        if (willOpen) {
+          renderOverview();
+          overviewModal.classList.add("open");
+        } else {
+          overviewModal.classList.remove("open");
+        }
+      }
+
+      prevBtn.addEventListener("click", () => goToSlide(currentIndex - 1));
+      nextBtn.addEventListener("click", () => goToSlide(currentIndex + 1));
+      themeBtn.addEventListener("click", toggleTheme);
+      fontUpBtn.addEventListener("click", () => adjustFont(0.08));
+      fontDownBtn.addEventListener("click", () => adjustFont(-0.08));
+      fullscreenBtn.addEventListener("click", toggleFullscreen);
+      overviewBtn.addEventListener("click", () => toggleOverview(true));
+      closeOverviewBtn.addEventListener("click", () => toggleOverview(false));
+
+      deck.addEventListener("click", (e) => {
+        if (overviewModal.classList.contains("open")) return;
+        const clickX = e.clientX;
+        if (clickX < window.innerWidth * 0.3) {
+          goToSlide(currentIndex - 1);
+        } else {
+          goToSlide(currentIndex + 1);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (overviewModal.classList.contains("open")) {
+          if (e.key === "Escape" || e.key.toLowerCase() === "g") {
+            toggleOverview(false);
+          }
+          return;
+        }
+
+        switch (e.key) {
+          case "ArrowRight":
+          case "PageDown":
+          case " ":
+            e.preventDefault();
+            goToSlide(currentIndex + 1);
+            break;
+          case "ArrowLeft":
+          case "PageUp":
+            e.preventDefault();
+            goToSlide(currentIndex - 1);
+            break;
+          case "Home":
+            e.preventDefault();
+            goToSlide(0);
+            break;
+          case "End":
+            e.preventDefault();
+            goToSlide(slides.length - 1);
+            break;
+          case "t":
+          case "T":
+            toggleTheme();
+            break;
+          case "f":
+          case "F":
+            toggleFullscreen();
+            break;
+          case "g":
+          case "G":
+            toggleOverview(true);
+            break;
+          case "h":
+          case "H":
+            controlsBar.classList.toggle("visible");
+            break;
+          case "+":
+          case "=":
+            adjustFont(0.08);
+            break;
+          case "-":
+          case "_":
+            adjustFont(-0.08);
+            break;
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        fullscreenBtn.textContent = document.fullscreenElement ? "✕ Thoát" : "⛶ Fullscreen";
+      });
+
+      goToSlide(0);
+    })();
+  </script>
+</body>
+</html>
